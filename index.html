@@ -1,0 +1,846 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Greenhouse Monitoring</title>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      background: #f1f5f2;
+      color: #24352b;
+      min-height: 100vh;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* LOGIN */
+    #loginPage {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: linear-gradient(135deg, #14532d, #4ade80);
+    }
+
+    .login-card {
+      background: white;
+      width: 100%;
+      max-width: 390px;
+      padding: 35px;
+      border-radius: 18px;
+      box-shadow: 0 10px 35px #0002;
+    }
+
+    .login-card h1 {
+      text-align: center;
+      color: #166534;
+      margin-bottom: 10px;
+    }
+
+    .login-card p {
+      text-align: center;
+      color: #64748b;
+      margin-bottom: 25px;
+      font-size: 14px;
+    }
+
+    input {
+      width: 100%;
+      padding: 13px;
+      margin-bottom: 15px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 14px;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 8px;
+      padding: 12px 18px;
+      font-weight: bold;
+    }
+
+    .login-button {
+      background: #16a34a;
+      color: white;
+      width: 100%;
+    }
+
+    .login-button:hover {
+      background: #15803d;
+    }
+
+    #loginMessage {
+      color: #dc2626;
+      font-size: 13px;
+      margin-top: 12px;
+      text-align: center;
+    }
+
+    /* DASHBOARD */
+    header {
+      background: #166534;
+      color: white;
+      padding: 20px 6%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 15px;
+    }
+
+    header h1 {
+      font-size: 22px;
+    }
+
+    header p {
+      font-size: 13px;
+      margin-top: 5px;
+      color: #dcfce7;
+    }
+
+    .logout-button {
+      background: white;
+      color: #166534;
+    }
+
+    main {
+      max-width: 1200px;
+      margin: 30px auto;
+      padding: 0 20px;
+    }
+
+    .welcome {
+      margin-bottom: 25px;
+    }
+
+    .welcome h2 {
+      font-size: 24px;
+      margin-bottom: 8px;
+    }
+
+    .welcome p {
+      color: #64748b;
+      font-size: 14px;
+    }
+
+    #connectionStatus {
+      margin-bottom: 20px;
+      font-size: 13px;
+      color: #64748b;
+    }
+
+    /* SENSOR CARDS */
+    .sensor-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 18px;
+      margin-bottom: 22px;
+    }
+
+    .sensor-card {
+      background: white;
+      padding: 23px;
+      border-radius: 14px;
+      box-shadow: 0 3px 12px #0000000b;
+      border-left: 5px solid #16a34a;
+    }
+
+    .sensor-card .icon {
+      font-size: 27px;
+      margin-bottom: 12px;
+    }
+
+    .sensor-card h3 {
+      font-size: 14px;
+      color: #64748b;
+      margin-bottom: 12px;
+    }
+
+    .sensor-value {
+      font-size: 30px;
+      font-weight: bold;
+      color: #166534;
+    }
+
+    .sensor-status {
+      margin-top: 10px;
+      display: inline-block;
+      background: #dcfce7;
+      color: #166534;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: bold;
+    }
+
+    /* MOTION STATUS */
+    .motion-card {
+      border-left-color: #2563eb;
+    }
+
+    .motion-detected {
+      background: #fee2e2;
+      color: #b91c1c;
+    }
+
+    .motion-safe {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    /* CHART */
+    .chart-card {
+      background: white;
+      padding: 25px;
+      border-radius: 14px;
+      box-shadow: 0 3px 12px #0000000b;
+    }
+
+    .chart-card h3 {
+      margin-bottom: 8px;
+    }
+
+    .chart-card p {
+      color: #64748b;
+      font-size: 13px;
+      margin-bottom: 20px;
+    }
+
+    .chart-container {
+      height: 320px;
+      position: relative;
+    }
+
+    .footer {
+      text-align: center;
+      padding: 25px;
+      color: #64748b;
+      font-size: 12px;
+    }
+
+    @media (min-width: 850px) {
+      .sensor-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    @media (max-width: 500px) {
+      header h1 {
+        font-size: 17px;
+      }
+
+      header {
+        padding: 17px;
+      }
+
+      .sensor-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .sensor-value {
+        font-size: 26px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- HALAMAN LOGIN -->
+  <section id="loginPage">
+    <div class="login-card">
+
+      <h1>🌱 Smart Greenhouse</h1>
+
+      <p>Silakan login untuk melihat monitoring tanaman</p>
+
+      <form id="loginForm">
+
+        <input
+          type="email"
+          id="email"
+          placeholder="Email"
+          required
+        >
+
+        <input
+          type="password"
+          id="password"
+          placeholder="Password"
+          required
+        >
+
+        <button type="submit" class="login-button">
+          Login
+        </button>
+
+      </form>
+
+      <div id="loginMessage"></div>
+
+    </div>
+  </section>
+
+
+  <!-- HALAMAN DASHBOARD -->
+  <section id="dashboardPage" class="hidden">
+
+    <header>
+
+      <div>
+        <h1>🌱 Smart Greenhouse Monitoring</h1>
+        <p>IoT Plant Monitoring Dashboard</p>
+      </div>
+
+      <button id="logoutButton" class="logout-button">
+        Logout
+      </button>
+
+    </header>
+
+
+    <main>
+
+      <div class="welcome">
+        <h2>Dashboard Monitoring</h2>
+        <p>Pantau kondisi greenhouse secara realtime.</p>
+      </div>
+
+      <div id="connectionStatus">
+        Menunggu data Firebase...
+      </div>
+
+
+      <!-- KARTU SENSOR -->
+      <div class="sensor-grid">
+
+        <!-- DHT22 TEMPERATURE -->
+        <div class="sensor-card">
+
+          <div class="icon">🌡️</div>
+
+          <h3>Suhu Udara</h3>
+
+          <div class="sensor-value" id="temperature">
+            -- °C
+          </div>
+
+          <span class="sensor-status">
+            DHT22 Temperature
+          </span>
+
+        </div>
+
+
+        <!-- DHT22 HUMIDITY -->
+        <div class="sensor-card">
+
+          <div class="icon">💧</div>
+
+          <h3>Kelembapan Udara</h3>
+
+          <div class="sensor-value" id="humidity">
+            -- %
+          </div>
+
+          <span class="sensor-status">
+            DHT22 Humidity
+          </span>
+
+        </div>
+
+
+        <!-- LDR -->
+        <div class="sensor-card">
+
+          <div class="icon">☀️</div>
+
+          <h3>Intensitas Cahaya</h3>
+
+          <div class="sensor-value" id="lightLevel">
+            -- %
+          </div>
+
+          <span class="sensor-status" id="lightStatus">
+            Menunggu data
+          </span>
+
+        </div>
+
+
+        <!-- PIR -->
+        <div class="sensor-card motion-card">
+
+          <div class="icon">🚶</div>
+
+          <h3>Deteksi Gerakan</h3>
+
+          <div class="sensor-value" id="motionStatus">
+            --
+          </div>
+
+          <span class="sensor-status motion-safe" id="motionDescription">
+            Menunggu data PIR
+          </span>
+
+        </div>
+
+      </div>
+
+
+      <!-- GRAFIK -->
+      <div class="chart-card">
+
+        <h3>📊 Grafik Monitoring Realtime</h3>
+
+        <p>
+          Perubahan suhu dan kelembapan udara secara realtime.
+        </p>
+
+        <div class="chart-container">
+          <canvas id="sensorChart"></canvas>
+        </div>
+
+      </div>
+
+    </main>
+
+
+    <div class="footer">
+      Smart Greenhouse IoT Project | ESP32 + DHT22 + LDR + PIR + Firebase
+    </div>
+
+  </section>
+
+
+  <!-- FIREBASE DAN JAVASCRIPT -->
+  <script type="module">
+
+    // =================================
+    // FIREBASE IMPORT
+    // =================================
+
+    import { initializeApp }
+    from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+
+    import {
+      getAuth,
+      signInWithEmailAndPassword,
+      onAuthStateChanged,
+      signOut
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+    import {
+      getDatabase,
+      ref,
+      onValue
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+
+    // =================================
+    // FIREBASE CONFIGURATION
+    // =================================
+
+    const firebaseConfig = {
+
+      apiKey: "AIzaSyA-ZQpbKMT5xVIm2tbSkhDcY6KXC9wMwUk",
+
+      authDomain: "smart-greenhouse-35e92.firebaseapp.com",
+
+      databaseURL: "https://smart-greenhouse-35e92-default-rtdb.asia-southeast1.firebasedatabase.app",
+
+      projectId: "smart-greenhouse-35e92",
+
+      storageBucket: "smart-greenhouse-35e92.firebasestorage.app",
+
+      messagingSenderId: "362358268744",
+
+      appId: "1:362358268744:web:d2a3fadaaee7c0ada5c97d",
+
+      measurementId: "G-BKMZSMCM3X"
+
+    };
+
+
+    // =================================
+    // INITIALIZE FIREBASE
+    // =================================
+
+    const app = initializeApp(firebaseConfig);
+
+    const auth = getAuth(app);
+
+    const database = getDatabase(app);
+
+
+    // =================================
+    // HTML ELEMENTS
+    // =================================
+
+    const loginPage =
+      document.getElementById("loginPage");
+
+    const dashboardPage =
+      document.getElementById("dashboardPage");
+
+    const loginForm =
+      document.getElementById("loginForm");
+
+    const loginMessage =
+      document.getElementById("loginMessage");
+
+    const logoutButton =
+      document.getElementById("logoutButton");
+
+    const connectionStatus =
+      document.getElementById("connectionStatus");
+
+
+    // =================================
+    // CREATE REALTIME CHART
+    // =================================
+
+    const chart = new Chart(
+      document.getElementById("sensorChart"),
+      {
+        type: "line",
+
+        data: {
+
+          labels: [],
+
+          datasets: [
+
+            {
+              label: "Suhu Udara (°C)",
+
+              data: [],
+
+              borderColor: "#f97316",
+
+              backgroundColor: "#fed7aa",
+
+              tension: 0.3
+            },
+
+            {
+              label: "Kelembapan Udara (%)",
+
+              data: [],
+
+              borderColor: "#0284c7",
+
+              backgroundColor: "#bae6fd",
+
+              tension: 0.3
+            }
+
+          ]
+
+        },
+
+        options: {
+
+          responsive: true,
+
+          maintainAspectRatio: false,
+
+          animation: false,
+
+          scales: {
+
+            y: {
+              beginAtZero: true
+            }
+
+          }
+
+        }
+
+      }
+    );
+
+
+    // =================================
+    // LOGIN FIREBASE
+    // =================================
+
+    loginForm.addEventListener("submit", async (e) => {
+
+      e.preventDefault();
+
+      loginMessage.textContent = "Sedang login...";
+
+      const email =
+        document.getElementById("email").value;
+
+      const password =
+        document.getElementById("password").value;
+
+      try {
+
+        await signInWithEmailAndPassword(
+          auth,
+          email,
+          password
+        );
+
+        loginMessage.textContent = "";
+
+      } catch (error) {
+
+        loginMessage.textContent =
+          "Login gagal: " + error.message;
+
+      }
+
+    });
+
+
+    // =================================
+    // LOGOUT
+    // =================================
+
+    logoutButton.addEventListener("click", async () => {
+
+      await signOut(auth);
+
+    });
+
+
+    // =================================
+    // AUTHENTICATION STATUS
+    // =================================
+
+    let stopListening = null;
+
+    onAuthStateChanged(auth, (user) => {
+
+      if (user) {
+
+        loginPage.classList.add("hidden");
+
+        dashboardPage.classList.remove("hidden");
+
+        startMonitoring();
+
+      } else {
+
+        loginPage.classList.remove("hidden");
+
+        dashboardPage.classList.add("hidden");
+
+        if (stopListening) {
+
+          stopListening();
+
+          stopListening = null;
+
+        }
+
+      }
+
+    });
+
+
+    // =================================
+    // LIGHT STATUS
+    // =================================
+
+    function getLightStatus(value) {
+
+      if (value < 30) return "Redup";
+
+      if (value < 70) return "Cukup";
+
+      return "Terang";
+
+    }
+
+
+    // =================================
+    // REALTIME FIREBASE MONITORING
+    // =================================
+
+    function startMonitoring() {
+
+      if (stopListening) {
+
+        stopListening();
+
+      }
+
+      connectionStatus.textContent =
+        "🟢 Memantau Firebase Realtime Database";
+
+      const sensorRef = ref(
+        database,
+        "greenhouse/sensors"
+      );
+
+      stopListening = onValue(
+
+        sensorRef,
+
+        (snapshot) => {
+
+          const data = snapshot.val();
+
+          if (!data) {
+
+            connectionStatus.textContent =
+              "Belum ada data sensor di Firebase.";
+
+            return;
+
+          }
+
+
+          // READ SENSOR DATA
+
+          const temp = Number(data.temperature);
+
+          const hum = Number(data.humidity);
+
+          const light = Number(data.lightLevel);
+
+          const motion =
+            data.motionDetected === true ||
+            data.motionDetected === 1 ||
+            data.motionDetected === "true";
+
+
+          // UPDATE TEMPERATURE
+
+          document.getElementById("temperature").textContent =
+            Number.isFinite(temp) ? temp.toFixed(1) + " °C" : "-- °C";
+
+
+          // UPDATE HUMIDITY
+
+          document.getElementById("humidity").textContent =
+            Number.isFinite(hum) ? hum.toFixed(1) + " %" : "-- %";
+
+
+          // UPDATE LIGHT LEVEL
+
+          document.getElementById("lightLevel").textContent =
+            Number.isFinite(light) ? light + " %" : "-- %";
+
+
+          // LIGHT STATUS
+
+          document.getElementById("lightStatus").textContent =
+            Number.isFinite(light)
+              ? getLightStatus(light)
+              : "Data tidak tersedia";
+
+
+          // UPDATE PIR MOTION
+
+          const motionElement =
+            document.getElementById("motionStatus");
+
+          const motionDescription =
+            document.getElementById("motionDescription");
+
+          if (motion) {
+
+            motionElement.textContent = "Terdeteksi";
+
+            motionDescription.textContent =
+              "Gerakan terdeteksi!";
+
+            motionDescription.classList.remove("motion-safe");
+
+            motionDescription.classList.add("motion-detected");
+
+          } else {
+
+            motionElement.textContent = "Tidak Ada";
+
+            motionDescription.textContent =
+              "Tidak ada gerakan";
+
+            motionDescription.classList.remove("motion-detected");
+
+            motionDescription.classList.add("motion-safe");
+
+          }
+
+
+          // UPDATE CHART
+
+          const now = new Date();
+
+          const timeLabel =
+            now.toLocaleTimeString("id-ID");
+
+          chart.data.labels.push(timeLabel);
+
+          chart.data.datasets[0].data.push(
+            Number.isFinite(temp) ? temp : null
+          );
+
+          chart.data.datasets[1].data.push(
+            Number.isFinite(hum) ? hum : null
+          );
+
+
+          // MAXIMUM 20 DATA POINTS
+
+          if (chart.data.labels.length > 20) {
+
+            chart.data.labels.shift();
+
+            chart.data.datasets.forEach(dataset => {
+
+              dataset.data.shift();
+
+            });
+
+          }
+
+          chart.update();
+
+
+          // CONNECTION STATUS
+
+          connectionStatus.textContent =
+            "🟢 Data berhasil diperbarui dari Firebase";
+
+        },
+
+
+        // FIREBASE ERROR
+
+        (error) => {
+
+          connectionStatus.textContent =
+            "Gagal membaca Firebase: " + error.message;
+
+        }
+
+      );
+
+    }
+
+  </script>
+
+</body>
+</html>
